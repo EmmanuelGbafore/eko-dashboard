@@ -1,6 +1,5 @@
 // File: EkoEnergyDashboard.jsx
-// Production-ready dashboard – map loads via CDN, works everywhere.
-// Header has solar farm background pattern and enhanced text contrast.
+// Final – full‑width evenly spaced tabs, complete keyboard navigation (arrow keys), map intact.
 
 import React, { useState, useEffect, useRef, memo } from 'react';
 import {
@@ -179,70 +178,62 @@ const LiberiaMap = memo(function LiberiaMap() {
 export default function EkoEnergyDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
   const tabs = ['overview', 'quality', 'impact', 'timeline', 'geographic'];
+  const displayNames = { overview: 'Overview', quality: 'Quality', impact: 'Impact', timeline: 'Timeline', geographic: 'Geographic' };
 
   const handleKeyDown = (e, index) => {
-    if (e.key === 'ArrowLeft') setActiveTab(tabs[(index - 1 + tabs.length) % tabs.length]);
-    if (e.key === 'ArrowRight') setActiveTab(tabs[(index + 1) % tabs.length]);
+    let newIndex = index;
+    if (e.key === 'ArrowLeft') {
+      newIndex = (index - 1 + tabs.length) % tabs.length;
+      e.preventDefault();
+      setActiveTab(tabs[newIndex]);
+      document.getElementById(`tab-${tabs[newIndex]}`)?.focus();
+    } else if (e.key === 'ArrowRight') {
+      newIndex = (index + 1) % tabs.length;
+      e.preventDefault();
+      setActiveTab(tabs[newIndex]);
+      document.getElementById(`tab-${tabs[newIndex]}`)?.focus();
+    }
   };
 
   return (
     <div className="min-h-screen p-4 md:p-6" style={{ background: '#F5F0EB' }}>
       <div className="max-w-7xl mx-auto space-y-6">
 
-        {/* HEADER – with solar farm background and enhanced text contrast */}
+        {/* HEADER */}
         <header className="relative rounded-3xl shadow-lg overflow-hidden">
-          {/* Gradient background with solar farm pattern overlay */}
-          <div 
-            className="absolute inset-0"
-            style={{ 
-              background: 'linear-gradient(135deg, #FFD966 0%, #10B981 100%)'
-            }}
-          />
-          {/* Solar farm pattern (repeating SVG of solar panels) */}
-          <div 
-            className="absolute inset-0 opacity-15 pointer-events-none"
-            style={{ 
-              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect x='5' y='5' width='30' height='25' fill='none' stroke='white' stroke-width='1' stroke-opacity='0.5'/%3E%3Cline x1='20' y1='5' x2='20' y2='30' stroke='white' stroke-width='0.8' stroke-opacity='0.5'/%3E%3Cline x1='5' y1='17' x2='35' y2='17' stroke='white' stroke-width='0.8' stroke-opacity='0.5'/%3E%3C/svg%3E")`,
-              backgroundRepeat: 'repeat',
-              backgroundSize: '40px 40px'
-            }}
-          />
-          {/* Dark overlay behind text for better readability */}
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, #FFD966 0%, #10B981 100%)' }} />
+          <div className="absolute inset-0 opacity-15 pointer-events-none" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect x='5' y='5' width='30' height='25' fill='none' stroke='white' stroke-width='1' stroke-opacity='0.5'/%3E%3Cline x1='20' y1='5' x2='20' y2='30' stroke='white' stroke-width='0.8' stroke-opacity='0.5'/%3E%3Cline x1='5' y1='17' x2='35' y2='17' stroke='white' stroke-width='0.8' stroke-opacity='0.5'/%3E%3C/svg%3E")`, backgroundRepeat: 'repeat', backgroundSize: '40px 40px' }} />
           <div className="absolute inset-0 bg-black/10 pointer-events-none" />
-          
           <div className="relative z-10 flex flex-col md:flex-row items-start justify-between gap-4 p-6">
             <div className="drop-shadow-lg">
-              <div className="flex items-center gap-2 text-sm text-white font-medium mb-1 opacity-95">
-                <MapPin size={14} /> Grand Bassa & Rivercess Counties · Liberia
-              </div>
-              <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-white drop-shadow-xl">
-                Executive Dashboard
-              </h1>
-              <p className="text-white/90 mt-1 text-base drop-shadow-md">
-                Concern Worldwide Liberia · Solar PV Electrification of Rural Health Facilities
-              </p>
+              <div className="flex items-center gap-2 text-sm text-white font-medium mb-1 opacity-95"><MapPin size={14} /> Grand Bassa & Rivercess Counties · Liberia</div>
+              <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-white drop-shadow-xl">Executive Dashboard</h1>
+              <p className="text-white/90 mt-1 text-base drop-shadow-md">Concern Worldwide Liberia · Solar PV Electrification of Rural Health Facilities</p>
             </div>
             <div className="bg-white/25 backdrop-blur-md rounded-2xl px-5 py-3 flex items-center gap-3 shadow-lg border border-white/40">
-              <div className="relative">
-                <CircleDot size={28} className="text-white drop-shadow" />
-                <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-300 rounded-full animate-ping"></span>
-              </div>
-              <div>
-                <p className="text-white font-bold text-sm drop-shadow">3 SYSTEMS LIVE</p>
-                <p className="text-white/80 text-xs">All facilities operational</p>
-              </div>
+              <div className="relative"><CircleDot size={28} className="text-white drop-shadow" /><span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-300 rounded-full animate-ping"></span></div>
+              <div><p className="text-white font-bold text-sm drop-shadow">3 SYSTEMS LIVE</p><p className="text-white/80 text-xs">All facilities operational</p></div>
             </div>
           </div>
         </header>
 
-        {/* TABS */}
-        <nav className="flex flex-wrap gap-1 bg-white/60 backdrop-blur-sm rounded-2xl p-1 shadow-sm border border-slate-100" role="tablist">
+        {/* TABS – evenly spread across full width, with IDs for keyboard navigation */}
+        <nav className="flex w-full border-b border-slate-200" role="tablist">
           {tabs.map((tab, idx) => (
-            <button key={tab} role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} onKeyDown={(e) => handleKeyDown(e, idx)}
-              className={`px-4 py-2 text-sm font-medium capitalize rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
-                activeTab === tab ? 'bg-white text-emerald-700 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-800 hover:bg-white/50'
-              }`}>
-              {tab === 'geographic' ? <span className="flex items-center gap-1"><Globe size={14}/> Geographic</span> : tab}
+            <button
+              key={tab}
+              id={`tab-${tab}`}
+              role="tab"
+              aria-selected={activeTab === tab}
+              onClick={() => setActiveTab(tab)}
+              onKeyDown={(e) => handleKeyDown(e, idx)}
+              className={`flex-1 px-4 py-2 text-sm font-medium text-center transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 
+                ${activeTab === tab 
+                  ? 'border-b-2 border-emerald-500 text-emerald-700' 
+                  : 'text-slate-500 hover:text-slate-800 border-b-2 border-transparent hover:border-slate-300'
+                }`}
+            >
+              {displayNames[tab]}
             </button>
           ))}
         </nav>
@@ -325,12 +316,7 @@ export default function EkoEnergyDashboard() {
               <h2 className="text-xl font-semibold mb-4 text-slate-800 flex items-center gap-2"><AlertTriangle size={20} className="text-amber-500"/> Advisories — All Closed (2/2)</h2>
               <div className="space-y-3">
                 {advisories.map(adv => (
-                  <div key={adv.id} className="p-4 rounded-xl border border-slate-100 bg-blue-50/30">
-                    <div className="flex justify-between flex-wrap gap-2">
-                      <div><div className="flex items-center gap-2 mb-1"><span className="font-mono text-xs font-bold px-2 py-1 bg-slate-700 text-white rounded">{adv.id}</span><span className="text-sm font-semibold text-slate-700">{adv.site}</span></div><p className="text-sm text-slate-600"><strong>Issue:</strong> {adv.issue}</p><p className="text-sm text-emerald-700 mt-1"><strong>Resolution:</strong> {adv.resolution} (closed {adv.closedDate})</p></div>
-                      <span className="flex items-center gap-1 px-3 py-1 bg-emerald-600 text-white text-xs font-bold rounded-full"><CheckCircle2 size={12} /> CLOSED</span>
-                    </div>
-                  </div>
+                  <AdvisoryCard key={adv.id} id={adv.id} site={adv.site} issue={adv.issue} resolution={adv.resolution} closedDate={adv.closedDate} />
                 ))}
               </div>
             </div>
@@ -379,7 +365,7 @@ export default function EkoEnergyDashboard() {
         {/* GEOGRAPHIC TAB */}
         {activeTab === 'geographic' && (
           <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-            <div className="flex items-center gap-2 mb-4"><Globe size={24} style={{ color: EMERALD }} /><h2 className="text-xl font-semibold text-slate-800">Geographic Impact – Grand Bassa & Rivercess</h2></div>
+            <div className="flex items-center gap-2 mb-4"><h2 className="text-xl font-semibold text-slate-800">Geographic Impact – Grand Bassa & Rivercess</h2></div>
             <p className="text-sm text-slate-500 mb-3"><strong>Hover over any marker</strong> to see full system details (kWp, battery, inverter SN, commissioning date, OIC name).</p>
             <LiberiaMap />
             <div className="mt-4 flex flex-wrap gap-5 text-xs text-slate-500">
@@ -418,6 +404,21 @@ function NCNCard({ id, site, issue, resolution, flagship }) {
           <div className="flex items-center gap-2 mb-1"><span className="font-mono text-xs font-bold px-2 py-1 bg-slate-800 text-white rounded">{id}</span><span className="text-sm font-semibold text-slate-700">{site}</span>{flagship && <span className="text-xs px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full">★ FLAGSHIP</span>}</div>
           <p className="text-sm text-slate-600"><strong>Issue:</strong> {issue}</p>
           <p className="text-sm text-emerald-700 mt-1"><strong>Resolution:</strong> {resolution}</p>
+        </div>
+        <span className="flex items-center gap-1 px-3 py-1 bg-emerald-600 text-white text-xs font-bold rounded-full"><CheckCircle2 size={12} /> CLOSED</span>
+      </div>
+    </div>
+  );
+}
+
+function AdvisoryCard({ id, site, issue, resolution, closedDate }) {
+  return (
+    <div className="p-4 rounded-xl border border-slate-100 bg-white">
+      <div className="flex items-start justify-between flex-wrap gap-2">
+        <div>
+          <div className="flex items-center gap-2 mb-1"><span className="font-mono text-xs font-bold px-2 py-1 bg-slate-800 text-white rounded">{id}</span><span className="text-sm font-semibold text-slate-700">{site}</span></div>
+          <p className="text-sm text-slate-600"><strong>Issue:</strong> {issue}</p>
+          <p className="text-sm text-emerald-700 mt-1"><strong>Resolution:</strong> {resolution} (closed {closedDate})</p>
         </div>
         <span className="flex items-center gap-1 px-3 py-1 bg-emerald-600 text-white text-xs font-bold rounded-full"><CheckCircle2 size={12} /> CLOSED</span>
       </div>
